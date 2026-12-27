@@ -9,8 +9,8 @@ Proyecto base de la práctica U2-P2.
 ## Instalación
 
 ```bash
-git clone <url-del-repositorio> ict_helpdesk_backend_u2p1
-cd ict_helpdesk_backend_u2p1
+git clone <url-del-repositorio> ict_helpdesk_backend_u2p2
+cd ict_helpdesk_backend_u2p2
 cp .env.example .env
 ```
 
