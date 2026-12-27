@@ -1,6 +1,6 @@
 # J&G Mesa de Ayuda TI · Backend · Práctica U2-P2
 
-Proyecto base de la práctica U2-P1.
+Proyecto base de la práctica U2-P2.
 
 ## Requisitos
 
