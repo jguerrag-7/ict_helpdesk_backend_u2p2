@@ -8,13 +8,15 @@ Proyecto base de la práctica U2-P2.
 
 ## Instalación
 
+Descomprimir `inicio-U2P2.zip` y abrir una terminal en la carpeta que contiene `docker-compose.yml`:
+
 ```bash
-git clone <url-del-repositorio> ict_helpdesk_backend_u2p2
-cd ict_helpdesk_backend_u2p2
 cp .env.example .env
 ```
 
-Completar en `.env`: `POSTGRES_PASSWORD`, `SUPERVISOR_EMAIL`, `SUPERVISOR_PASSWORD`.
+Completar en `.env`: `POSTGRES_PASSWORD`, `SUPERVISOR_EMAIL`, `SUPERVISOR_PASSWORD`, `DEMO_USERS_PASSWORD`.
+
+Las contraseñas de las cuentas deben tener al menos 10 caracteres y no ser comunes ni solo números.
 
 ```bash
 docker compose up --build -d
@@ -24,7 +26,21 @@ Si el puerto 5432 u 8000 está ocupado, cambiar `POSTGRES_PORT` o `API_PORT` en 
 
 ## GitHub Codespaces
 
-Si la computadora no puede ejecutar Docker Desktop: en GitHub, **Code → Codespaces → Create codespace on main**, y seguir allí los pasos de instalación desde `cp .env.example .env`.
+Si la computadora no puede ejecutar Docker Desktop:
+
+1. Descomprimir `inicio-U2P2.zip`.
+2. Crear en GitHub un repositorio propio, privado y vacío.
+3. Subir el contenido descomprimido, no el archivo ZIP. En una terminal, dentro de la carpeta que contiene `docker-compose.yml`:
+
+```bash
+git init -b main
+git add .
+git commit -m "Proyecto base U2-P2"
+git remote add origin <url-del-repositorio-propio>
+git push -u origin main
+```
+
+4. En ese repositorio, **Code → Codespaces → Create codespace on main**, y seguir allí los pasos de instalación desde `cp .env.example .env`.
 
 ## Entorno virtual
 
@@ -69,6 +85,71 @@ curl http://localhost:8000/api/health/
 ```bash
 curl -X POST http://localhost:8000/api/auth/login/ -H "Content-Type: application/json" -d "{\"email\":\"<SUPERVISOR_EMAIL>\",\"password\":\"<SUPERVISOR_PASSWORD>\"}"
 ```
+
+## Datos de la práctica
+
+Con el servidor encendido, ejecutar:
+
+```bash
+docker compose exec api python manage.py seed_ticket_data
+```
+
+Con entorno virtual: `python manage.py seed_ticket_data`.
+
+Crea estas cuentas, con la contraseña de `DEMO_USERS_PASSWORD`:
+
+| Correo | Rol |
+|---|---|
+| usuario1@soporteti.test | Usuario |
+| usuario2@soporteti.test | Usuario |
+| tecnico1@soporteti.test | Técnico |
+| tecnico2@soporteti.test | Técnico |
+
+Si los modelos de tickets todavía no existen, carga solo las cuentas y lo avisa. Después de crearlos, reconstruir el contenedor y repetir el comando para cargar 8 tickets con comentarios.
+
+Al repetirlo, las cuatro cuentas y los tickets vuelven a su estado inicial. **Se borran todos los demás tickets y comentarios.**
+
+Para cargar los tickets, la app debe llamarse `tickets` y tener estos modelos y campos:
+
+| Modelo | Campos |
+|---|---|
+| Ticket | title, description, category, status, requester, assigned_to, resolved_at, closed_at |
+| Comment | ticket, author, body |
+
+Códigos de `status`: `open`, `in_progress`, `resolved`, `closed`. Cualquier otro campo obligatorio necesita un valor por defecto.
+
+## Colección de peticiones
+
+La carpeta `postman` tiene dos archivos: la colección y el entorno con sus variables.
+
+1. En Postman, **Import** y elegir los dos archivos.
+2. Seleccionar el entorno «SoporteTI local».
+3. Completar en el entorno, con los valores de `.env`:
+
+| Variable | Valor de `.env` |
+|---|---|
+| supervisor_email | SUPERVISOR_EMAIL |
+| supervisor_password | SUPERVISOR_PASSWORD |
+| demo_password | DEMO_USERS_PASSWORD |
+
+4. Si se cambió `API_PORT`, cambiar también el puerto en `base_url`.
+5. Cargar los [datos de la práctica](#datos-de-la-práctica) y enviar las peticiones de inicio de sesión. Cada una guarda su token en el entorno.
+
+El token vence a los 15 minutos: volver a iniciar sesión. El servidor admite 5 inicios de sesión por minuto.
+
+Antes de entregar la colección, comprobar que no tenga contraseñas ni tokens. No entregar el entorno con los valores completos.
+
+### Con Thunder Client
+
+Importar los mismos archivos desde el menú de **Collections** y activar el entorno en **Env** con **Set Active**. El plan gratis no ejecuta scripts, así que hay que copiar a mano estos valores de cada respuesta a su variable del entorno:
+
+| Petición | Valor | Variable |
+|---|---|---|
+| Iniciar sesión | access | token_ y el nombre de la cuenta, por ejemplo `token_usuario1` |
+| Iniciar sesión: supervisor | refresh | refresh_supervisor |
+| Renovar token | access y refresh | token_supervisor y refresh_supervisor |
+| Crear categoría | id | category_id |
+| Crear usuario | id | user_id |
 
 ## Rutas
 
